@@ -5334,18 +5334,18 @@ dependencies = [
 
 [[package]]
 name = "tui-nuances"
-version = "0.1.11"
+version = "0.1.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "71a55e1ee7052a2409c91486005043da038bf44f72978a69747986dc64ca6068"
+checksum = "2b69bb01dbeaa6a6674efc4f7c05d6d241453a0cd434cbb2f6512c7a75f13235"
 dependencies = [
  "ratatui",
 ]
 
 [[package]]
 name = "tui-piechart"
-version = "1.4.4"
+version = "1.4.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d65272d25bb3799d827de6d07f7c4885eb40761693ea0db6eafe051fa63457ac"
+checksum = "50a2da79cd55ed43e4c022ddf97c76d8948e312c7327e06c5789448960428d74"
 dependencies = [
  "ratatui",
  "tui-nuances",
