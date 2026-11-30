@@ -4635,6 +4635,7 @@ dependencies = [
  "figlet-rs",
  "gix",
  "image",
+ "jiff 1.0.3",
  "netdev",
  "netstat2",
  "ratatui",

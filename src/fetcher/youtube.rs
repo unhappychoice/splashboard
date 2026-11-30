@@ -28,6 +28,7 @@ use tokio::task::JoinSet;
 use url::Url;
 
 use crate::fetcher::feed;
+use crate::fetcher::feed_date::entry_date;
 use crate::fetcher::github::common::{cache_key, parse_options, payload};
 use crate::fetcher::{FetchContext, FetchError, Fetcher, Safety};
 use crate::options::OptionSchema;
@@ -288,7 +289,7 @@ async fn fetch_and_merge(channel_ids: &[String], include_shorts: bool) -> Result
             FetchError::Failed("youtube_channel: no channels yielded entries".into())
         }));
     }
-    entries.sort_by_key(|e| std::cmp::Reverse(e.published.or(e.updated)));
+    entries.sort_by_key(|e| std::cmp::Reverse(entry_date(e)));
     Ok(empty_feed_with_entries(entries))
 }
 
@@ -578,7 +579,7 @@ mod tests {
                     eprintln!(
                         "{}  {:?}",
                         e.title.as_ref().map(|t| t.content.as_str()).unwrap_or(""),
-                        e.published.map(|d| d.to_rfc3339()),
+                        e.published.as_ref().map(|d| d.to_string()),
                     );
                 }
             }

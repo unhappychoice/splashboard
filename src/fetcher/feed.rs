@@ -21,6 +21,7 @@ use regex::Regex;
 use reqwest::Client;
 use url::Url;
 
+use crate::fetcher::feed_date::entry_date;
 use crate::fetcher::thumbnails;
 use crate::fetcher::{FetchContext, FetchError};
 use crate::payload::{
@@ -121,11 +122,7 @@ pub(crate) fn render_body(
             events: entries
                 .iter()
                 .map(|e| TimelineEvent {
-                    timestamp: e
-                        .published
-                        .or(e.updated)
-                        .map(|d| d.timestamp())
-                        .unwrap_or(0),
+                    timestamp: entry_date(e).map(|d| d.timestamp()).unwrap_or(0),
                     title: title_or_placeholder(e),
                     detail: link_host(e),
                     status: None,
@@ -288,9 +285,7 @@ pub(crate) fn line_text(entry: &Entry, timezone: Option<&str>, locale: Option<&s
 }
 
 fn date_label(entry: &Entry, timezone: Option<&str>, locale: Option<&str>) -> String {
-    entry
-        .published
-        .or(entry.updated)
+    entry_date(entry)
         .map(|dt| format_short(dt, timezone, locale))
         .unwrap_or_default()
 }
@@ -341,6 +336,7 @@ pub(crate) fn link_for(entry: &Entry) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::fetcher::feed_date::zoned;
     use chrono::TimeZone;
     use feed_rs::model::{
         Content, Entry as FeedEntry, Feed as FeedDoc, FeedType, Image, Link, LinkTarget,
@@ -386,7 +382,7 @@ mod tests {
                 src: None,
                 content: title.into(),
             }),
-            published: Some(Utc.with_ymd_and_hms(2026, 4, 26, 12, 0, 0).unwrap()),
+            published: Some(zoned(Utc.with_ymd_and_hms(2026, 4, 26, 12, 0, 0).unwrap())),
             links: vec![Link {
                 href: href.into(),
                 target: None,

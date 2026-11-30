@@ -23,6 +23,7 @@ pub mod crypto_watchlist;
 pub mod deal;
 pub mod deariary;
 pub mod feed;
+pub(crate) mod feed_date;
 pub mod forge_items;
 pub mod git;
 pub mod github;
