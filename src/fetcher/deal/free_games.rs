@@ -17,6 +17,7 @@ use url::Url;
 
 use super::common::{self, DealRow, MAX_ROWS};
 use crate::fetcher::feed;
+use crate::fetcher::feed_date::entry_date;
 use crate::fetcher::github::common::{cache_key, parse_options, payload};
 use crate::fetcher::{FetchContext, FetchError, Fetcher, Safety};
 use crate::options::OptionSchema;
@@ -277,7 +278,7 @@ fn entry_to_row(entry: &Entry) -> DealRow {
         discount_pct: Some(100),
         store,
         link,
-        published: entry.published.or(entry.updated),
+        published: entry_date(entry),
     }
 }
 
@@ -350,6 +351,7 @@ fn sample_body_for(shape: Shape) -> Option<Body> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::fetcher::feed_date::zoned;
     use chrono::{TimeZone, Utc};
     use feed_rs::model::{Link, Text};
 
@@ -556,7 +558,7 @@ mod tests {
                 src: None,
                 content: "Epic Games (Game) - Subnautica".into(),
             }),
-            published: Some(Utc.with_ymd_and_hms(2026, 4, 26, 12, 0, 0).unwrap()),
+            published: Some(zoned(Utc.with_ymd_and_hms(2026, 4, 26, 12, 0, 0).unwrap())),
             links: vec![Link {
                 href: "https://store.epicgames.com/p/subnautica".into(),
                 target: None,
@@ -592,9 +594,10 @@ mod tests {
     fn entry_to_row_uses_updated_timestamp_when_published_absent() {
         let mut entry = titled_entry("just a title");
         entry.published = None;
-        entry.updated = Some(Utc.with_ymd_and_hms(2026, 1, 1, 0, 0, 0).unwrap());
+        let updated = Utc.with_ymd_and_hms(2026, 1, 1, 0, 0, 0).unwrap();
+        entry.updated = Some(zoned(updated));
         let row = entry_to_row(&entry);
-        assert_eq!(row.published, entry.updated);
+        assert_eq!(row.published, Some(updated));
         // Title without the `<Store> (<Kind>) -` prefix keeps the raw text and no store.
         assert!(row.store.is_none());
         assert_eq!(row.title, "just a title");

@@ -183,6 +183,7 @@ fn validated_url(raw: Option<&str>) -> Result<Url, FetchError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::fetcher::feed_date::zoned;
     use chrono::{TimeZone, Utc};
     use feed_rs::model::{Entry, Feed};
     use feed_rs::parser;
@@ -616,7 +617,9 @@ mod tests {
     #[test]
     fn subtitle_for_falls_back_to_date_only_when_link_missing() {
         let entry = Entry {
-            published: Some(chrono::Utc.with_ymd_and_hms(2026, 4, 26, 12, 0, 0).unwrap()),
+            published: Some(zoned(
+                chrono::Utc.with_ymd_and_hms(2026, 4, 26, 12, 0, 0).unwrap(),
+            )),
             ..Default::default()
         };
         let sub = feed::subtitle_for(&entry, Some("UTC"), None).unwrap();
@@ -648,7 +651,9 @@ mod tests {
     fn subtitle_combines_date_and_host_when_both_present() {
         use feed_rs::model::Link;
         let entry = Entry {
-            published: Some(chrono::Utc.with_ymd_and_hms(2026, 4, 26, 12, 0, 0).unwrap()),
+            published: Some(zoned(
+                chrono::Utc.with_ymd_and_hms(2026, 4, 26, 12, 0, 0).unwrap(),
+            )),
             links: vec![Link {
                 href: "https://blog.rust-lang.org/post".into(),
                 target: None,

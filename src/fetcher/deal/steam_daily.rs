@@ -14,6 +14,7 @@ use url::Url;
 
 use super::common::{self, DealRow, MAX_ROWS};
 use crate::fetcher::feed;
+use crate::fetcher::feed_date::entry_date;
 use crate::fetcher::github::common::{cache_key, parse_options, payload};
 use crate::fetcher::{FetchContext, FetchError, Fetcher, Safety};
 use crate::options::OptionSchema;
@@ -135,7 +136,7 @@ fn entry_to_row(entry: &Entry) -> DealRow {
         discount_pct,
         store: Some(STORE.into()),
         link,
-        published: entry.published.or(entry.updated),
+        published: entry_date(entry),
     }
 }
 
@@ -203,6 +204,7 @@ fn sample_body_for(shape: Shape) -> Option<Body> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::fetcher::feed_date::zoned;
     use chrono::{TimeZone, Utc};
     use feed_rs::model::{Link, Text};
 
@@ -308,7 +310,7 @@ mod tests {
         let entry = Entry {
             title: Some(text("Daily Deal - Portal 2, 75% Off")),
             links: vec![link("https://store.steampowered.com/app/620/Portal_2/")],
-            published: Some(Utc.with_ymd_and_hms(2026, 4, 26, 12, 0, 0).unwrap()),
+            published: Some(zoned(Utc.with_ymd_and_hms(2026, 4, 26, 12, 0, 0).unwrap())),
             ..Default::default()
         };
         let row = entry_to_row(&entry);
@@ -316,7 +318,7 @@ mod tests {
         assert_eq!(row.discount_pct, Some(75));
         assert_eq!(row.store.as_deref(), Some(STORE));
         assert_eq!(row.link, "https://store.steampowered.com/app/620/Portal_2/");
-        assert_eq!(row.published, entry.published);
+        assert_eq!(row.published, entry_date(&entry));
         assert!(row.image_url.is_none());
         assert!(row.sale_price.is_none());
         assert!(row.original_price.is_none());
@@ -346,7 +348,7 @@ mod tests {
         let updated = Utc.with_ymd_and_hms(2026, 5, 1, 9, 0, 0).unwrap();
         let entry = Entry {
             title: Some(text("Midweek Madness - Celeste, 60% Off")),
-            updated: Some(updated),
+            updated: Some(zoned(updated)),
             ..Default::default()
         };
         let row = entry_to_row(&entry);
