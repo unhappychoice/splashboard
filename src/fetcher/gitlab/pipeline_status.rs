@@ -61,7 +61,7 @@ impl Fetcher for GitlabPipelineStatus {
         "gitlab_pipeline_status"
     }
     fn safety(&self) -> Safety {
-        Safety::Safe
+        Safety::Network
     }
     fn description(&self) -> &'static str {
         "Latest CI pipeline run for a GitLab project as a pass/fail badge, short text line, or status rollup."
@@ -408,7 +408,7 @@ mod tests {
     fn metadata_methods_have_content() {
         let fetcher = GitlabPipelineStatus;
         assert_eq!(fetcher.name(), "gitlab_pipeline_status");
-        assert_eq!(fetcher.safety(), Safety::Safe);
+        assert_eq!(fetcher.safety(), Safety::Network);
         assert!(fetcher.description().contains("GitLab"));
         assert_eq!(fetcher.refresh_interval(), 60 * 5);
     }

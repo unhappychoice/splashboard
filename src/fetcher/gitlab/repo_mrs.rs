@@ -60,7 +60,7 @@ impl Fetcher for GitlabRepoMrs {
         "gitlab_repo_mrs"
     }
     fn safety(&self) -> Safety {
-        Safety::Safe
+        Safety::Network
     }
     fn description(&self) -> &'static str {
         "Open merge requests against one specific GitLab project. Use `gitlab_my_mrs` instead for MRs you authored across every project."
@@ -156,7 +156,7 @@ mod tests {
     fn shapes_table_matches_shared_list() {
         let fetcher = GitlabRepoMrs;
         assert_eq!(fetcher.shapes(), LIST_SHAPES);
-        assert_eq!(fetcher.safety(), Safety::Safe);
+        assert_eq!(fetcher.safety(), Safety::Network);
         assert_eq!(fetcher.default_shape(), Shape::LinkedTextBlock);
     }
 
