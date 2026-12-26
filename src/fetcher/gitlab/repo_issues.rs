@@ -59,7 +59,7 @@ impl Fetcher for GitlabRepoIssues {
         "gitlab_repo_issues"
     }
     fn safety(&self) -> Safety {
-        Safety::Safe
+        Safety::Network
     }
     fn description(&self) -> &'static str {
         "Open issues against one specific GitLab project. Mirrors `github_repo_issues` for GitLab."
@@ -155,7 +155,7 @@ mod tests {
     fn shapes_table_matches_shared_list() {
         let fetcher = GitlabRepoIssues;
         assert_eq!(fetcher.shapes(), LIST_SHAPES);
-        assert_eq!(fetcher.safety(), Safety::Safe);
+        assert_eq!(fetcher.safety(), Safety::Network);
         assert_eq!(fetcher.default_shape(), Shape::LinkedTextBlock);
     }
 

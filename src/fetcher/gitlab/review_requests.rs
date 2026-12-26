@@ -52,7 +52,7 @@ impl Fetcher for GitlabReviewRequests {
         "gitlab_review_requests"
     }
     fn safety(&self) -> Safety {
-        Safety::Safe
+        Safety::Network
     }
     fn description(&self) -> &'static str {
         "Open merge requests where the authenticated GitLab user is a reviewer. Mirror of `github_review_requests` for GitLab."
@@ -131,7 +131,7 @@ mod tests {
         let fetcher = GitlabReviewRequests;
         assert_eq!(fetcher.shapes(), LIST_SHAPES);
         assert_eq!(fetcher.default_shape(), Shape::LinkedTextBlock);
-        assert_eq!(fetcher.safety(), Safety::Safe);
+        assert_eq!(fetcher.safety(), Safety::Network);
     }
 
     #[test]
