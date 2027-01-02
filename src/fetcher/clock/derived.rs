@@ -2,6 +2,7 @@
 //! data. `kind` picks the computation: moon phase, zodiac, season, iso week, etc.
 
 use chrono::{DateTime, Datelike, FixedOffset, Timelike};
+use lunar_lite::{SolarDate, solar_to_lunar_utc9};
 use serde::Deserialize;
 
 use crate::fetcher::{FetchContext, RealtimeFetcher, Safety};
@@ -148,6 +149,8 @@ const MOON_LABELS: [&str; 8] = [
     "Last Quarter",
     "Waning Crescent",
 ];
+
+const ROKUYOU: [&str; 6] = ["大安", "赤口", "先勝", "友引", "先負", "仏滅"];
 
 /// Dispatch a single kind against an already-resolved `now`. Shared with the
 /// `clock_almanac` rollup so both fetchers stay in sync on formatting.
@@ -302,10 +305,20 @@ fn jp_season(now: &DateTime<FixedOffset>) -> String {
     current.into()
 }
 
+/// Rokuyou follows Japan's old lunisolar calendar (旧暦): it restarts from a fixed name on the
+/// first day of every lunar month, and a leap month repeats the names of the month before it.
 fn rokuyou(now: &DateTime<FixedOffset>) -> String {
-    let jd = common::julian_day(now.date_naive());
-    let idx = (jd.rem_euclid(6)) as usize;
-    ["大安", "赤口", "先勝", "友引", "先負", "仏滅"][idx].into()
+    let date = SolarDate {
+        year: now.year(),
+        month: now.month() as u8,
+        day: now.day() as u8,
+    };
+    // Fails only outside 1912-02-18..=2101-01-28, the range of the calendar table.
+    solar_to_lunar_utc9(date)
+        .map_or("n/a", |lunar| {
+            ROKUYOU[usize::from(lunar.month + lunar.day) % 6]
+        })
+        .into()
 }
 
 fn iso_week(now: &DateTime<FixedOffset>) -> String {
@@ -469,10 +482,51 @@ mod tests {
         assert_eq!(s.len(), 8);
     }
 
+    fn assert_rokuyou(expected: &[(i32, u32, u32, &str)]) {
+        for &(y, m, d, name) in expected {
+            assert_eq!(rokuyou(&at(y, m, d, 0)), name, "{y}-{m:02}-{d:02}");
+        }
+    }
+
+    // Names expected for 2025 and 2027 are the ones printed in Japanese calendars (jicoo.com, zexy.net).
     #[test]
-    fn rokuyou_returns_one_of_six_names() {
-        let s = rokuyou(&at(2026, 4, 22, 0));
-        assert!(["大安", "赤口", "先勝", "友引", "先負", "仏滅"].contains(&s.as_str()));
+    fn rokuyou_restarts_on_the_first_day_of_a_lunar_month() {
+        assert_rokuyou(&[
+            (2027, 1, 7, "仏滅"),
+            (2027, 1, 8, "赤口"),
+            (2027, 3, 7, "大安"),
+            (2027, 3, 8, "友引"),
+        ]);
+    }
+
+    #[test]
+    fn rokuyou_repeats_the_month_in_a_leap_month() {
+        assert_rokuyou(&[
+            (2025, 7, 24, "大安"),
+            (2025, 7, 25, "赤口"),
+            (2025, 8, 22, "仏滅"),
+            (2025, 8, 23, "先勝"),
+        ]);
+    }
+
+    // The new moon falls on 2027-02-07 in Japan but on 2027-02-06 in China, so the Chinese
+    // calendar is a day off for the whole month.
+    #[test]
+    fn rokuyou_uses_the_japanese_new_moon() {
+        assert_rokuyou(&[
+            (2027, 2, 6, "大安"),
+            (2027, 2, 7, "先勝"),
+            (2027, 2, 8, "友引"),
+        ]);
+    }
+
+    #[test]
+    fn rokuyou_is_unavailable_outside_the_calendar_table() {
+        assert_rokuyou(&[
+            (1912, 2, 17, "n/a"),
+            (1912, 2, 18, "先勝"),
+            (2101, 1, 29, "n/a"),
+        ]);
     }
 
     #[test]
@@ -503,10 +557,7 @@ mod tests {
         assert!(invoke(&now, Kind::ChineseZodiac, Hemisphere::North).contains("Horse"));
         assert_eq!(invoke(&now, Kind::Season, Hemisphere::North), "Spring");
         assert_eq!(invoke(&now, Kind::JpSeason, Hemisphere::North), "穀雨");
-        assert!(
-            ["大安", "赤口", "先勝", "友引", "先負", "仏滅"]
-                .contains(&invoke(&now, Kind::Rokuyou, Hemisphere::North).as_str())
-        );
+        assert_eq!(invoke(&now, Kind::Rokuyou, Hemisphere::North), "友引");
         assert_eq!(invoke(&now, Kind::IsoWeek, Hemisphere::North), "2026-W17");
         assert_eq!(
             invoke(&now, Kind::DayOfYear, Hemisphere::North),
