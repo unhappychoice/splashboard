@@ -60,7 +60,7 @@ impl Fetcher for GitlabRepoStars {
         "gitlab_repo_stars"
     }
     fn safety(&self) -> Safety {
-        Safety::Safe
+        Safety::Network
     }
     fn description(&self) -> &'static str {
         "Social counters for a GitLab project: stargazers, forks, and open-issue count. GitLab has no separate watchers count, so that row is omitted relative to the GitHub sibling."
@@ -302,7 +302,7 @@ mod tests {
     fn metadata_methods_have_content() {
         let fetcher = GitlabRepoStars;
         assert_eq!(fetcher.name(), "gitlab_repo_stars");
-        assert_eq!(fetcher.safety(), Safety::Safe);
+        assert_eq!(fetcher.safety(), Safety::Network);
         assert!(fetcher.description().contains("GitLab"));
         assert_eq!(fetcher.refresh_interval(), 60 * 60);
     }

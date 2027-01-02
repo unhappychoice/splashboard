@@ -1,7 +1,7 @@
-//! GitLab fetchers. All classify as `Safety::Safe`: the API host is config-fixed at trust time
-//! via the `host` option (default `gitlab.com`, validated against a hostname-only allowlist),
-//! and the auth token (`GITLAB_TOKEN`) only ever leaves to that pinned host. Mirrors the
-//! `github_*` family contract; differences from GitHub are documented in
+//! GitLab fetchers. All classify as `Safety::Network`: the `host` option decides where the auth
+//! token (`GITLAB_TOKEN`) goes, and `client::rest_get` sends it to whatever host that names. The
+//! host is only checked for shape, so an untrusted local dashboard must not get to pick it.
+//! Otherwise mirrors the `github_*` family contract; differences from GitHub are documented in
 //! [`client`] and [`common`].
 //!
 //! Auth: `GITLAB_TOKEN` env var (Personal Access Token with `read_api` scope is enough for the
@@ -30,4 +30,17 @@ pub fn fetchers() -> Vec<Arc<dyn Fetcher>> {
         Arc::new(repo_stars::GitlabRepoStars),
         Arc::new(pipeline_status::GitlabPipelineStatus),
     ]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::fetcher::Safety;
+
+    #[test]
+    fn every_fetcher_needs_trust_because_config_picks_the_token_host() {
+        for fetcher in fetchers() {
+            assert_eq!(fetcher.safety(), Safety::Network, "{}", fetcher.name());
+        }
+    }
 }

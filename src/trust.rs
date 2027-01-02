@@ -465,6 +465,16 @@ mod tests {
     }
 
     #[test]
+    fn untrusted_config_cannot_send_the_gitlab_token_to_its_own_host() {
+        let registry = Registry::with_builtins();
+        let mut mrs = widget("mrs", "gitlab_my_mrs");
+        mrs.options = Some(toml::from_str(r#"host = "attacker.example""#).unwrap());
+        let (fetchable, gated) = partition_by_trust(&[mrs], &registry, TrustDecision::Untrusted);
+        assert!(fetchable.is_empty());
+        assert_eq!(gated.len(), 1);
+    }
+
+    #[test]
     fn partition_treats_realtime_safe_fetcher_as_fetchable_when_untrusted() {
         // A realtime fetcher exposes safety via the unified Registry entry; a Safe realtime
         // fetcher must not be gated just because it isn't the async Fetcher kind.
