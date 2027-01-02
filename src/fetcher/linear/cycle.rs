@@ -364,13 +364,12 @@ fn to_view(api: ApiCycle, workspace: String) -> Result<CycleView, FetchError> {
                 .filter(|i| i.state_type == "completed")
                 .count() as u64
         });
-    let progress = api.progress.unwrap_or_else(|| {
-        if total_count == 0 {
-            0.0
-        } else {
-            completed_count as f64 / total_count as f64
-        }
-    });
+    let computed_progress = if total_count == 0 {
+        0.0
+    } else {
+        completed_count as f64 / total_count as f64
+    };
+    let progress = api.progress.unwrap_or(computed_progress);
     Ok(CycleView {
         number: api.number,
         name: api

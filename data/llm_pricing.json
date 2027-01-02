@@ -143,6 +143,13 @@
       "cache_write_5m": 5.0,
       "cache_write_1h": 8.0
     },
+    "claude-opus-5-6": {
+      "input": 4.0,
+      "output": 20.0,
+      "cache_read": 0.19999999999999998,
+      "cache_write_5m": 5.0,
+      "cache_write_1h": 8.0
+    },
     "claude-sonnet-4-5": {
       "input": 3.0,
       "output": 15.0,
@@ -172,6 +179,13 @@
       "cache_write_1h": 4.0
     },
     "claude-sonnet-5-5": {
+      "input": 2.0,
+      "output": 10.0,
+      "cache_read": 0.09999999999999999,
+      "cache_write_5m": 2.5,
+      "cache_write_1h": 4.0
+    },
+    "claude-sonnet-5-6": {
       "input": 2.0,
       "output": 10.0,
       "cache_read": 0.09999999999999999,
@@ -632,6 +646,12 @@
       "cache_write_5m": 2.5
     },
     "gpt-6.3-astra": {
+      "input": 8.0,
+      "output": 40.0,
+      "cache_read": 0.39999999999999997,
+      "cache_write_5m": 10.0
+    },
+    "gpt-6.3-astra-law": {
       "input": 8.0,
       "output": 40.0,
       "cache_read": 0.39999999999999997,
